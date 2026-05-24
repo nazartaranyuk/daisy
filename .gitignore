@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+
+# Build logs and diagnostics
+build-diag.log
+xaml-build-diag.log
+xaml.binlog
+xamlc.err
+xamlc.out
+
+# Publish output
+publish-latest/
+
+# OMC agent state
+.omc/state/
+
+# Visual QA snapshots
+visual-checks/
