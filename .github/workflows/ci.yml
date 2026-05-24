@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore Daisy.csproj
+
+      - name: Build
+        run: dotnet build Daisy.csproj -c Release --no-restore /p:Platform=x64
+
+      - name: Restore tests
+        run: dotnet restore Daisy.Tests/Daisy.Tests.csproj
+
+      - name: Test
+        run: dotnet test Daisy.Tests/Daisy.Tests.csproj -c Release --no-restore /p:Platform=x64 --logger "trx;LogFileName=results.trx"
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: Daisy.Tests/TestResults/results.trx
