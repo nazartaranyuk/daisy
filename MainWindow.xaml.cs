@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics;
 using WinRT;
 using WinRT.Interop;
@@ -29,6 +30,7 @@ public sealed partial class MainWindow : Window
     private WindowsSystemDispatcherQueueHelper? _dispatcherQueueHelper;
     private string _currentSection = string.Empty;
     private bool _isSectionAnimating;
+    private string? _pendingSection;
 
     private List<string> _wallpapers = new();
     private int _wallpaperIndex = 0;
@@ -135,10 +137,11 @@ public sealed partial class MainWindow : Window
 
     private void ConfigureWindowChrome()
     {
-        if (!TrySetAcrylicBackdrop())
-        {
-            SystemBackdrop = new MicaBackdrop();
-        }
+        // The window paints its own frosted-glass background (AppRoot uses
+        // FrostedGlassBrush), so no system backdrop — the window no longer blurs
+        // whatever is behind it. Closed is still wired for carousel/timer cleanup.
+        SystemBackdrop = null;
+        Closed += Window_Closed;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBarDragRegion);
 
@@ -271,34 +274,55 @@ public sealed partial class MainWindow : Window
 
     private async Task NavigateToSectionAsync(string tag)
     {
-        if (_isSectionAnimating || tag == _currentSection)
+        // Order matters: check the animation FIRST. While a transition runs,
+        // _currentSection still holds the OLD section (it is only updated when the
+        // animation completes). So a "switch away then back" performed mid-animation
+        // would otherwise hit the `tag == _currentSection` guard and be dropped,
+        // leaving the content stuck on the in-flight target. Record the latest
+        // request unconditionally; the running loop coalesces to it when it finishes.
+        if (_isSectionAnimating)
         {
+            _pendingSection = tag;
             return;
         }
 
-        var next = SectionFor(tag);
-        if (next is null)
+        if (tag == _currentSection)
         {
             return;
         }
-        var prev = SectionFor(_currentSection);
 
         _isSectionAnimating = true;
         try
         {
-            if (prev is not null && prev != next)
+            var target = tag;
+            while (target != _currentSection)
             {
-                await AnimateSectionAsync(prev, fadeIn: false);
-                prev.Visibility = Visibility.Collapsed;
-            }
+                var next = SectionFor(target);
+                if (next is null)
+                {
+                    break;
+                }
+                var prev = SectionFor(_currentSection);
 
-            next.Visibility = Visibility.Visible;
-            await AnimateSectionAsync(next, fadeIn: true);
-            _currentSection = tag;
+                if (prev is not null && prev != next)
+                {
+                    await AnimateSectionAsync(prev, fadeIn: false);
+                    prev.Visibility = Visibility.Collapsed;
+                }
+
+                next.Visibility = Visibility.Visible;
+                await AnimateSectionAsync(next, fadeIn: true);
+                _currentSection = target;
+
+                // Clicks that arrived during the animations above are coalesced here.
+                target = _pendingSection ?? _currentSection;
+                _pendingSection = null;
+            }
         }
         finally
         {
             _isSectionAnimating = false;
+            _pendingSection = null;
         }
     }
 
@@ -424,35 +448,6 @@ public sealed partial class MainWindow : Window
         ViewModel.RemoveSelectedServer();
     }
 
-    private void ServerListView_Loaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is not ListView lv) return;
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-        {
-            var sv = FindScrollViewer(lv);
-            if (sv is not null)
-                sv.ViewChanged += ServerListScrollViewer_ViewChanged;
-        });
-    }
-
-    private void ServerListScrollViewer_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
-    {
-        if (sender is ScrollViewer sv && sv.VerticalOffset >= sv.ScrollableHeight - 300)
-            ViewModel.LoadMoreServers();
-    }
-
-    private static ScrollViewer? FindScrollViewer(DependencyObject parent)
-    {
-        var count = VisualTreeHelper.GetChildrenCount(parent);
-        for (var i = 0; i < count; i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is ScrollViewer sv) return sv;
-            var found = FindScrollViewer(child);
-            if (found is not null) return found;
-        }
-        return null;
-    }
 
     private async void UseServerForConnect_Click(object sender, RoutedEventArgs e)
     {
@@ -513,6 +508,16 @@ public sealed partial class MainWindow : Window
         ViewModel.OpenGameFolder();
     }
 
+    private void RepairBattleEye_Click(object sender, RoutedEventArgs e)
+    {
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = "steam://validate/221100",
+            UseShellExecute = true
+        });
+        ViewModel.SetStatus("Steam is verifying DayZ files and reinstalling BattlEye. Relaunch the game once Steam finishes.");
+    }
+
     private async void ServerTile_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is not ServerItem server) return;
@@ -539,6 +544,32 @@ public sealed partial class MainWindow : Window
         if (!string.IsNullOrWhiteSpace(server.Map))
             statsRow.Children.Add(MakeStatBadge("", server.Map));
         root.Children.Add(statsRow);
+
+        // IP row with copy button
+        var ipText = $"{server.Address}:{server.GamePort}";
+        var ipRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 2, 0, 0) };
+        ipRow.Children.Add(new TextBlock
+        {
+            Text = ipText,
+            FontSize = 12,
+            Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0xAA, 0xAA, 0xAA)),
+            VerticalAlignment = VerticalAlignment.Center,
+            FontFamily = new FontFamily("Consolas")
+        });
+        var copyIpBtn = new Button
+        {
+            Content = "Copy IP",
+            Padding = new Thickness(8, 2, 8, 2),
+            FontSize = 11
+        };
+        copyIpBtn.Click += (_, _) =>
+        {
+            var pkg = new DataPackage();
+            pkg.SetText(ipText);
+            Clipboard.SetContent(pkg);
+        };
+        ipRow.Children.Add(copyIpBtn);
+        root.Children.Add(ipRow);
 
         if (server.Mods.Count == 0)
         {

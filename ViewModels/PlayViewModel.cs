@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -75,13 +76,30 @@ public sealed class PlayViewModel : INotifyPropertyChanged
         }
     }
 
+    public string LastPlayedLabel
+    {
+        get
+        {
+            var ago = LastConnectedAgo;
+            return string.IsNullOrEmpty(ago) ? string.Empty : $"Last played: {ago}";
+        }
+    }
+
     public void Launch()
     {
         SyncSettingsFromState();
+
+        var battleEyeWithoutSteam = _state.UseBattleEye
+            && (string.IsNullOrWhiteSpace(_state.SteamExe) || !File.Exists(_state.SteamExe));
+
         var statusMsg = _gameLaunch.Launch(BuildLaunchOptions(includePassword: true));
         CaptureLastServer();
         _settingsRepo.Save(_state.Settings);
-        _state.SetStatus(statusMsg);
+
+        if (battleEyeWithoutSteam)
+            _state.SetStatus("Launched directly — BattlEye requires Steam to work reliably. Set Steam path in Settings.", InfoBarSeverity.Warning);
+        else
+            _state.SetStatus(statusMsg);
     }
 
     public void ReconnectLastServer()
@@ -125,6 +143,7 @@ public sealed class PlayViewModel : INotifyPropertyChanged
         s.Nickname = _state.Nickname.Trim();
         s.ExtraArgs = _state.ExtraArgs.Trim();
         s.UseNoLauncher = _state.UseNoLauncher;
+        s.UseBattleEye = _state.UseBattleEye;
         s.ServerAddress = _state.ServerAddress.Trim();
         s.ServerPort = ParsePort(_state.ServerPortText, 2302);
         s.QueryPort = ParsePort(_state.QueryPortText, 27016);
@@ -172,6 +191,7 @@ public sealed class PlayViewModel : INotifyPropertyChanged
             ServerPort: s.ServerPort,
             Password: includePassword ? _state.Password : null,
             UseNoLauncher: s.UseNoLauncher,
+            UseBattleEye: s.UseBattleEye,
             Nickname: s.Nickname,
             ExtraArgs: s.ExtraArgs,
             SelectedModPaths: _state.AllMods.Where(m => m.IsSelected).Select(m => m.Path).ToList()
@@ -187,6 +207,7 @@ public sealed class PlayViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(LastServerEndpoint));
         OnPropertyChanged(nameof(LastServerDetails));
         OnPropertyChanged(nameof(LastConnectedAgo));
+        OnPropertyChanged(nameof(LastPlayedLabel));
     }
 
     private static int ParsePort(string text, int fallback) =>

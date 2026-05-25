@@ -1180,6 +1180,7 @@ public sealed class LauncherViewModel : INotifyPropertyChanged
         ServerPort: _settings.ServerPort,
         Password: includePassword ? Password : null,
         UseNoLauncher: _settings.UseNoLauncher,
+        UseBattleEye: _settings.UseBattleEye,
         Nickname: _settings.Nickname,
         ExtraArgs: _settings.ExtraArgs,
         SelectedModPaths: _allMods.Where(m => m.IsSelected).Select(m => m.Path).ToList()

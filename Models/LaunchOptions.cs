@@ -7,6 +7,7 @@ public sealed record LaunchOptions(
     int ServerPort,
     string? Password,
     bool UseNoLauncher,
+    bool UseBattleEye,
     string Nickname,
     string ExtraArgs,
     IReadOnlyList<string> SelectedModPaths

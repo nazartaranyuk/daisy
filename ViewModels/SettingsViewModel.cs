@@ -38,6 +38,9 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
             case nameof(AppState.UseNoLauncher):
                 OnPropertyChanged(nameof(UseNoLauncher));
                 break;
+            case nameof(AppState.UseBattleEye):
+                OnPropertyChanged(nameof(UseBattleEye));
+                break;
         }
     }
 
@@ -69,6 +72,12 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     {
         get => _state.UseNoLauncher;
         set => _state.UseNoLauncher = value;
+    }
+
+    public bool UseBattleEye
+    {
+        get => _state.UseBattleEye;
+        set => _state.UseBattleEye = value;
     }
 
     public bool HasValidGameRoot => !string.IsNullOrWhiteSpace(_state.GameRoot) && Directory.Exists(_state.GameRoot);

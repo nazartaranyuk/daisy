@@ -27,6 +27,8 @@ public sealed class AppState : INotifyPropertyChanged
     public string Nickname        { get => _nickname;        set => SetField(ref _nickname, value); }
     public string ExtraArgs       { get => _extraArgs;       set => SetField(ref _extraArgs, value); }
     public bool   UseNoLauncher   { get => _useNoLauncher;   set => SetField(ref _useNoLauncher, value); }
+    private bool _useBattleEye = true;
+    public bool   UseBattleEye    { get => _useBattleEye;    set => SetField(ref _useBattleEye, value); }
     public string Password        { get => _password;        set => SetField(ref _password, value); }
     public string ServerAddress   { get => _serverAddress;   set => SetField(ref _serverAddress, value); }
     public string ServerPortText  { get => _serverPortText;  set => SetField(ref _serverPortText, value); }

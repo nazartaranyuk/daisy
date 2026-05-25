@@ -29,9 +29,8 @@ public sealed class ServersViewModel : INotifyPropertyChanged
     private bool _showEmptyServers = true;
     private ServerItem? _selectedServer;
     private int _visibleServerTotalCount;
-    private List<ServerItem>? _filteredServers;
 
-    public ObservableCollection<ServerItem> VisibleServers { get; } = new();
+    public IncrementalServerCollection VisibleServers { get; } = new(ServerPageSize);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -128,7 +127,6 @@ public sealed class ServersViewModel : INotifyPropertyChanged
         }
     }
 
-    public bool HasMoreServers => VisibleServers.Count < _visibleServerTotalCount;
 
     public Visibility ServerEmptyStateVisibility =>
         (IsLoadingPublicServers && _state.Servers.Count == 0) || _visibleServerTotalCount == 0
@@ -290,16 +288,6 @@ public sealed class ServersViewModel : INotifyPropertyChanged
         _state.SetStatus("Server removed.");
     }
 
-    public void LoadMoreServers()
-    {
-        if (_filteredServers is null || !HasMoreServers) return;
-        var already = VisibleServers.Count;
-        foreach (var server in _filteredServers.Skip(already).Take(ServerPageSize))
-            VisibleServers.Add(server);
-        OnPropertyChanged(nameof(VisibleServerSummary));
-        OnPropertyChanged(nameof(HasMoreServers));
-    }
-
     public void UseSelectedServerForConnect()
     {
         if (SelectedServer is null) throw new InvalidOperationException("Select a server first.");
@@ -444,13 +432,9 @@ public sealed class ServersViewModel : INotifyPropertyChanged
 
     private void RefreshVisibleServers()
     {
-        _filteredServers = FilterServers().ToList();
-        _visibleServerTotalCount = _filteredServers.Count;
-
-        VisibleServers.Clear();
-        foreach (var server in _filteredServers.Take(ServerPageSize))
-            VisibleServers.Add(server);
-
+        var filtered = FilterServers().ToList();
+        _visibleServerTotalCount = filtered.Count;
+        VisibleServers.Reset(filtered);
         RaisePaginationChanged();
         RaiseEmptyStateChanged();
     }
@@ -568,7 +552,6 @@ public sealed class ServersViewModel : INotifyPropertyChanged
     private void RaisePaginationChanged()
     {
         OnPropertyChanged(nameof(VisibleServerSummary));
-        OnPropertyChanged(nameof(HasMoreServers));
     }
 
     private void RaiseEmptyStateChanged()

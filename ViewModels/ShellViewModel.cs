@@ -137,7 +137,6 @@ public sealed class ShellViewModel : INotifyPropertyChanged
     public Task LoadPublicServersAsync() => Servers.LoadPublicServersAsync();
     public void AddFavorite() => Servers.AddFavorite();
     public void RemoveSelectedServer() => Servers.RemoveSelectedServer();
-    public void LoadMoreServers() => Servers.LoadMoreServers();
     public void UseSelectedServerForConnect() => Servers.UseSelectedServerForConnect();
 
     // --- Mod delegates ---
@@ -195,6 +194,8 @@ public sealed class ShellViewModel : INotifyPropertyChanged
     public void OpenOfficialLauncher() => _gameLaunch.OpenOfficialLauncher(_state.GameRoot.Trim());
     public void OpenWorkshop() => _gameLaunch.OpenWorkshop();
     public void OpenGameFolder() => _gameLaunch.OpenGameFolder(_state.GameRoot.Trim());
+    public void SetStatus(string message, InfoBarSeverity severity = InfoBarSeverity.Informational) =>
+        _state.SetStatus(message, severity);
 
     private void LoadSettings()
     {
@@ -209,6 +210,7 @@ public sealed class ShellViewModel : INotifyPropertyChanged
         _state.Nickname = s.Nickname;
         _state.ExtraArgs = s.ExtraArgs;
         _state.UseNoLauncher = s.UseNoLauncher;
+        _state.UseBattleEye = s.UseBattleEye;
         _state.ServerAddress = s.ServerAddress;
         _state.ServerPortText = s.ServerPort.ToString();
         _state.QueryAddress = s.ServerAddress;

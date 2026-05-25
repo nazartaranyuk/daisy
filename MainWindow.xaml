@@ -11,7 +11,7 @@
 
     <Grid
         x:Name="AppRoot"
-        Background="Transparent">
+        Background="{StaticResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="48" />
             <RowDefinition Height="*" />
@@ -21,8 +21,8 @@
             x:Name="TitleBarHost"
             Grid.Row="0"
             Background="Transparent"
-            BorderBrush="{StaticResource StrokeSubtleBrush}"
-            BorderThickness="0,0,0,1">
+            BorderBrush="Transparent"
+            BorderThickness="0">
             <Grid x:Name="TitleBarDragRegion" Padding="8,0,8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="LeftInsetColumn" Width="0" />
@@ -53,21 +53,21 @@
 
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border
-                        Padding="8,4"
+                        Padding="10,5"
                         Background="{StaticResource SurfaceInsetBrush}"
                         BorderBrush="{StaticResource StrokeSubtleBrush}"
-                        BorderThickness="1"
-                        CornerRadius="4"
+                        BorderThickness="0"
+                        CornerRadius="10"
                         VerticalAlignment="Center">
                         <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding LaunchReadinessTitle}" />
                     </Border>
                     <Border
                         Margin="8,0,0,0"
-                        Padding="8,4"
+                        Padding="10,5"
                         Background="{StaticResource SurfaceInsetBrush}"
                         BorderBrush="{StaticResource StrokeSubtleBrush}"
-                        BorderThickness="1"
-                        CornerRadius="4"
+                        BorderThickness="0"
+                        CornerRadius="10"
                         VerticalAlignment="Center">
                         <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding ModSelectionSummary}" />
                     </Border>
@@ -128,7 +128,7 @@
                         <Border
                             MinHeight="200"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
+                            BorderThickness="0"
                             CornerRadius="8">
                             <Grid>
                                 <Image x:Name="WallpaperA" Stretch="UniformToFill" />
@@ -224,7 +224,7 @@
                                 Padding="16"
                                 Background="{StaticResource SurfacePanelBrush}"
                                 BorderBrush="{StaticResource StrokeSubtleBrush}"
-                                BorderThickness="1"
+                                BorderThickness="0"
                                 CornerRadius="8">
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -244,7 +244,7 @@
                                             <ColumnDefinition Width="300" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock FontSize="20" FontWeight="SemiBold" Text="Servers" />
+                                            <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Text="Servers" />
                                             <TextBlock Margin="0,8,0,0" Foreground="{StaticResource TextMutedBrush}" Text="{Binding ServerCountSummary}" />
                                             <TextBlock Margin="0,4,0,0" Foreground="{StaticResource TextMutedBrush}" Text="{Binding VisibleServerSummary}" TextWrapping="Wrap" />
                                         </StackPanel>
@@ -317,7 +317,17 @@
                                         </StackPanel>
                                     </Grid>
 
-                                <ListView Grid.Row="1" x:Name="ServerListView" Margin="0,12,0,0" Loaded="ServerListView_Loaded" ItemsSource="{Binding VisibleServers}" SelectedItem="{Binding SelectedServer, Mode=TwoWay}" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="ServerTile_ItemClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListView Grid.Row="1" x:Name="ServerListView" Margin="-14,12,-14,0" ItemsSource="{Binding VisibleServers}" SelectedItem="{Binding SelectedServer, Mode=TwoWay}" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="ServerTile_ItemClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <!-- Stretch item content to the full row width and drop the
+                                                 default container padding so the card aligns with the
+                                                 section header / Quick filters on the left. -->
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="Padding" Value="0" />
+                                            <Setter Property="MinHeight" Value="0" />
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
                                     <ListView.ItemContainerTransitions>
                                         <TransitionCollection>
                                             <EntranceThemeTransition FromVerticalOffset="24" />
@@ -328,10 +338,10 @@
                                         <DataTemplate>
                                             <Border
                                                 Margin="0,3,0,5"
-                                                Padding="10"
+                                                Padding="14,10,14,10"
                                                 Background="{StaticResource SurfaceCardBrush}"
                                                 BorderBrush="{StaticResource StrokeSubtleBrush}"
-                                                BorderThickness="1"
+                                                BorderThickness="0"
                                                 CornerRadius="8">
                                                 <Grid>
                                                     <Grid.RowDefinitions>
@@ -349,10 +359,10 @@
                                                     </StackPanel>
 
                                                     <StackPanel Grid.Column="1" Margin="10,0,0,0" Orientation="Horizontal" VerticalAlignment="Top" Spacing="5">
-                                                        <Border Padding="7,3" Background="{StaticResource AccentSoftBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="1" CornerRadius="4">
+                                                        <Border Padding="7,3" Background="{StaticResource AccentSoftBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="0" CornerRadius="4">
                                                             <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Text="{Binding AvailabilityText}" />
                                                         </Border>
-                                                        <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="1" CornerRadius="4">
+                                                        <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="0" CornerRadius="4">
                                                             <TextBlock FontSize="12" Foreground="{StaticResource AccentBrush}" Text="{Binding FavoriteGlyph}" />
                                                         </Border>
                                                     </StackPanel>
@@ -363,27 +373,27 @@
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
                                                         <StackPanel Orientation="Horizontal" Spacing="5">
-                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="1" CornerRadius="4">
+                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="0" CornerRadius="4">
                                                                 <TextBlock FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Map}" TextTrimming="CharacterEllipsis" MaxWidth="130" />
                                                             </Border>
-                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="1" CornerRadius="4">
+                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="0" CornerRadius="4">
                                                                 <TextBlock FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding VersionText}" TextTrimming="CharacterEllipsis" MaxWidth="90" />
                                                             </Border>
                                                         </StackPanel>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
-                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="1" CornerRadius="4">
+                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="0" CornerRadius="4">
                                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                                     <controls:FontIcon FontSize="11" Glyph="&#xE716;" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                                                                     <TextBlock FontSize="11" FontWeight="SemiBold" Text="{Binding PlayerText}" VerticalAlignment="Center" />
                                                                 </StackPanel>
                                                             </Border>
-                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="1" CornerRadius="4">
+                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="0" CornerRadius="4">
                                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                                     <controls:FontIcon FontSize="11" Glyph="&#xE703;" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                                                                     <TextBlock FontSize="11" FontWeight="SemiBold" Text="{Binding PingText}" VerticalAlignment="Center" />
                                                                 </StackPanel>
                                                             </Border>
-                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="1" CornerRadius="4">
+                                                            <Border Padding="7,3" Background="{StaticResource SurfaceInsetBrush}" BorderBrush="{StaticResource StrokeSubtleBrush}" BorderThickness="0" CornerRadius="4">
                                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                                     <controls:FontIcon FontSize="11" Glyph="&#xE72E;" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                                                                     <TextBlock FontSize="11" FontWeight="SemiBold" Text="{Binding PasswordText}" VerticalAlignment="Center" />
@@ -402,7 +412,7 @@
                                         Padding="24"
                                         Background="{StaticResource SurfaceInsetBrush}"
                                         BorderBrush="{StaticResource StrokeSubtleBrush}"
-                                        BorderThickness="1"
+                                        BorderThickness="0"
                                         CornerRadius="8"
                                         Visibility="{Binding ServerEmptyStateVisibility}">
                                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -449,7 +459,7 @@
                             Padding="16"
                             Background="{StaticResource SurfacePanelBrush}"
                             BorderBrush="{StaticResource StrokeSubtleBrush}"
-                            BorderThickness="1"
+                            BorderThickness="0"
                             CornerRadius="8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -457,14 +467,14 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock FontSize="20" FontWeight="SemiBold" Text="Mod Staging" />
+                                    <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Text="Mod Staging" />
                                     <TextBlock Margin="0,8,0,0" Foreground="{StaticResource TextMutedBrush}" Text="Stage the exact mod loadout for the next launch." />
                                     <StackPanel Margin="0,12,0,0" Orientation="Horizontal">
                                         <Border
                                             Padding="8,4"
                                             Background="{StaticResource SurfaceInsetBrush}"
                                             BorderBrush="{StaticResource StrokeSubtleBrush}"
-                                            BorderThickness="1"
+                                            BorderThickness="0"
                                             CornerRadius="4">
                                             <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding ModInventorySummary}" />
                                         </Border>
@@ -473,7 +483,7 @@
                                             Padding="8,4"
                                             Background="{StaticResource SurfaceInsetBrush}"
                                             BorderBrush="{StaticResource StrokeSubtleBrush}"
-                                            BorderThickness="1"
+                                            BorderThickness="0"
                                             CornerRadius="4">
                                             <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding VisibleModSummary}" />
                                         </Border>
@@ -513,9 +523,14 @@
                             Padding="16"
                             Background="{StaticResource SurfacePanelBrush}"
                             BorderBrush="{StaticResource StrokeSubtleBrush}"
-                            BorderThickness="1"
+                            BorderThickness="0"
                             CornerRadius="8">
                             <ListView ItemsSource="{Binding VisibleMods}" SelectionMode="None">
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
                                 <ListView.ItemContainerTransitions>
                                     <TransitionCollection>
                                         <EntranceThemeTransition FromVerticalOffset="24" />
@@ -529,7 +544,7 @@
                                             Padding="12"
                                             Background="{StaticResource SurfaceInsetBrush}"
                                             BorderBrush="{StaticResource StrokeSubtleBrush}"
-                                            BorderThickness="1"
+                                            BorderThickness="0"
                                             CornerRadius="4">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
@@ -554,7 +569,7 @@
                                                     Padding="8,4"
                                                     Background="{StaticResource SurfaceInsetBrush}"
                                                     BorderBrush="{StaticResource StrokeSubtleBrush}"
-                                                    BorderThickness="1"
+                                                    BorderThickness="0"
                                                     CornerRadius="4"
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center">
@@ -579,7 +594,7 @@
 
                         <TextBlock Margin="0,8,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Profile" />
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -595,7 +610,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -611,7 +626,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -627,9 +642,41 @@
                             </Grid>
                         </Border>
 
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE72E;" FontSize="20" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Use BattlEye" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Passes -bepath to DayZ. Required for servers with BattlEye enabled." TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="2" IsOn="{Binding UseBattleEye, Mode=TwoWay}" MinWidth="0" />
+                            </Grid>
+                        </Border>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE90F;" FontSize="20" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Repair BattlEye" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Verifies DayZ files via Steam and reinstalls the BattlEye service. Use if you get kicked with 'Game restart required'." TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Click="RepairBattleEye_Click" VerticalAlignment="Center" Content="Repair" />
+                            </Grid>
+                        </Border>
+
                         <TextBlock Margin="0,16,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Paths" />
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -645,7 +692,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -661,7 +708,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -677,7 +724,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -695,7 +742,7 @@
 
                         <TextBlock Margin="0,16,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Quick links" />
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -711,7 +758,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -727,7 +774,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -745,7 +792,7 @@
 
                         <TextBlock Margin="0,16,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Workshop" />
 
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="16,12">
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />

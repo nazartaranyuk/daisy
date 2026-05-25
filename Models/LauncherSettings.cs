@@ -5,6 +5,7 @@ public sealed class LauncherSettings
     public string Nickname { get; set; } = string.Empty;
     public string ExtraArgs { get; set; } = string.Empty;
     public bool UseNoLauncher { get; set; } = true;
+    public bool UseBattleEye { get; set; } = true;
     public string ServerAddress { get; set; } = string.Empty;
     public int ServerPort { get; set; } = 2302;
     public int QueryPort { get; set; } = 27016;
