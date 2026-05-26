@@ -7,6 +7,8 @@ namespace Daisy;
 
 public sealed class AppState : INotifyPropertyChanged
 {
+    private string _language = "en";
+    private string _palette = "amber";
     private string _gameRoot = string.Empty;
     private string _steamExe = string.Empty;
     private string _nickname = string.Empty;
@@ -22,6 +24,8 @@ public sealed class AppState : INotifyPropertyChanged
     private InfoBarSeverity _statusSeverity = InfoBarSeverity.Informational;
     private LauncherSettings _settings = new();
 
+    public string Language        { get => _language;        set => SetField(ref _language, value); }
+    public string Palette         { get => _palette;         set => SetField(ref _palette, value); }
     public string GameRoot        { get => _gameRoot;        set => SetField(ref _gameRoot, value); }
     public string SteamExe        { get => _steamExe;        set => SetField(ref _steamExe, value); }
     public string Nickname        { get => _nickname;        set => SetField(ref _nickname, value); }

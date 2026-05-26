@@ -7,14 +7,54 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
 {
     private readonly AppState _state;
     private readonly ISettingsRepository _settingsRepo;
+    private readonly ILocalizationService _loc;
+    private readonly IThemeService _theme;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public SettingsViewModel(AppState state, ISettingsRepository settingsRepo)
+    public SettingsViewModel(AppState state, ISettingsRepository settingsRepo, ILocalizationService loc, IThemeService theme)
     {
         _state = state;
         _settingsRepo = settingsRepo;
+        _loc = loc;
+        _theme = theme;
         _state.PropertyChanged += OnStateChanged;
+        _loc.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(SelectedLanguage));
+            RaisePathPropertiesChanged();
+        };
+        _theme.PaletteChanged += (_, _) => OnPropertyChanged(nameof(SelectedPalette));
+    }
+
+    // Colour palette — recolours buttons/accents and the background glow live.
+    public IReadOnlyList<Palette> Palettes => _theme.Palettes;
+
+    public Palette? SelectedPalette
+    {
+        get => _theme.Palettes.FirstOrDefault(p => p.Key == _theme.PaletteKey);
+        set
+        {
+            if (value is null || value.Key == _theme.PaletteKey) return;
+            _state.Palette = value.Key;
+            _theme.SetPalette(value.Key);
+            OnPropertyChanged(nameof(SelectedPalette));
+        }
+    }
+
+    // Languages are discovered from the Strings folder; the picker is fully data-driven.
+    public IReadOnlyList<LanguageOption> AvailableLanguages => _loc.AvailableLanguages;
+
+    public LanguageOption? SelectedLanguage
+    {
+        get => _loc.AvailableLanguages.FirstOrDefault(l => l.Code == _loc.Language);
+        set
+        {
+            if (value is null || value.Code == _loc.Language) return;
+            _state.Language = value.Code;
+            _loc.SetLanguage(value.Code);
+            OnPropertyChanged(nameof(SelectedLanguage));
+        }
     }
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)
@@ -84,8 +124,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     public bool HasValidSteamExe => !string.IsNullOrWhiteSpace(_state.SteamExe) && File.Exists(_state.SteamExe);
     public bool CanLaunch => HasValidGameRoot;
 
-    public string GamePathStatus => HasValidGameRoot ? "Game folder ready" : "Game folder required";
-    public string SteamPathStatus => HasValidSteamExe ? "Steam detected" : "Steam path optional";
+    public string GamePathStatus => _loc.Get(HasValidGameRoot ? "GameFolderReady" : "GameFolderRequired");
+    public string SteamPathStatus => _loc.Get(HasValidSteamExe ? "SteamDetected" : "SteamOptional");
     public string GamePathDisplay => HasValidGameRoot ? _state.GameRoot : "Set the DayZ folder in Settings.";
     public string SteamPathDisplay => HasValidSteamExe ? _state.SteamExe : "Steam is optional when direct launch is available.";
 
@@ -93,9 +133,9 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     {
         get
         {
-            if (HasValidGameRoot && HasValidSteamExe) return "All launch paths are ready.";
-            if (HasValidGameRoot) return "DayZ is ready. Steam can stay optional for direct launch.";
-            return "Set a valid DayZ folder before launching.";
+            if (HasValidGameRoot && HasValidSteamExe) return _loc.Get("PathsAllReady");
+            if (HasValidGameRoot) return _loc.Get("PathsGameReady");
+            return _loc.Get("PathsSetGame");
         }
     }
 

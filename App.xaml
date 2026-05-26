@@ -25,6 +25,10 @@
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
+            <!-- Localization service: bound as {Binding [Key], Source={StaticResource Loc}}.
+                 App.xaml.cs reuses this exact instance for dependency injection. -->
+            <local:LocalizationService x:Key="Loc" />
+
             <!--
                 Daisy theme (dark + amber). These top-level keys override the matching
                 Windows 11 Fluent system brushes from XamlControlsResources, so every

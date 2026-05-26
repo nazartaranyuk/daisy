@@ -2,6 +2,8 @@ namespace Daisy;
 
 public sealed class LauncherSettings
 {
+    public string Language { get; set; } = "en";
+    public string Palette { get; set; } = "amber";
     public string Nickname { get; set; } = string.Empty;
     public string ExtraArgs { get; set; } = string.Empty;
     public bool UseNoLauncher { get; set; } = true;

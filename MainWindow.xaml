@@ -88,22 +88,22 @@
             PaneDisplayMode="Auto"
             SelectionChanged="NavigationView_SelectionChanged">
             <controls:NavigationView.MenuItems>
-                <controls:NavigationViewItem x:Name="PlayNavItem" Content="Play" Tag="play">
+                <controls:NavigationViewItem x:Name="PlayNavItem" Content="{Binding [NavPlay], Source={StaticResource Loc}}" Tag="play">
                     <controls:NavigationViewItem.Icon>
                         <controls:SymbolIcon Symbol="Play" />
                     </controls:NavigationViewItem.Icon>
                 </controls:NavigationViewItem>
-                <controls:NavigationViewItem x:Name="ServersNavItem" Content="Servers" Tag="servers">
+                <controls:NavigationViewItem x:Name="ServersNavItem" Content="{Binding [NavServers], Source={StaticResource Loc}}" Tag="servers">
                     <controls:NavigationViewItem.Icon>
                         <controls:SymbolIcon Symbol="World" />
                     </controls:NavigationViewItem.Icon>
                 </controls:NavigationViewItem>
-                <controls:NavigationViewItem Content="Mods" Tag="mods">
+                <controls:NavigationViewItem Content="{Binding [NavMods], Source={StaticResource Loc}}" Tag="mods">
                     <controls:NavigationViewItem.Icon>
                         <controls:SymbolIcon Symbol="AllApps" />
                     </controls:NavigationViewItem.Icon>
                 </controls:NavigationViewItem>
-                <controls:NavigationViewItem Content="Settings" Tag="settings">
+                <controls:NavigationViewItem Content="{Binding [NavSettings], Source={StaticResource Loc}}" Tag="settings">
                     <controls:NavigationViewItem.Icon>
                         <controls:SymbolIcon Symbol="Setting" />
                     </controls:NavigationViewItem.Icon>
@@ -123,10 +123,10 @@
                     VerticalScrollBarVisibility="Auto">
                     <Grid>
                     <StackPanel x:Name="PlaySection" Spacing="16">
-                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" Text="Play" />
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" Text="{Binding [TitlePlay], Source={StaticResource Loc}}" />
 
                         <Border
-                            MinHeight="200"
+                            Height="200"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="0"
                             CornerRadius="8">
@@ -136,8 +136,10 @@
                                 <Rectangle VerticalAlignment="Stretch">
                                     <Rectangle.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Offset="0.35" Color="Transparent" />
-                                            <GradientStop Offset="1" Color="#CC000000" />
+                                            <GradientStop Offset="0.0" Color="#33000000" />
+                                            <GradientStop Offset="0.4" Color="#73000000" />
+                                            <GradientStop Offset="0.75" Color="#D9000000" />
+                                            <GradientStop Offset="1" Color="#FF000000" />
                                         </LinearGradientBrush>
                                     </Rectangle.Fill>
                                 </Rectangle>
@@ -163,10 +165,10 @@
                                             Style="{ThemeResource AccentButtonStyle}">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <controls:FontIcon FontSize="14" Glyph="&#xE768;" />
-                                                <TextBlock Text="Play" />
+                                                <TextBlock Text="{Binding [BtnPlay], Source={StaticResource Loc}}" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Click="Forget_Click" Content="Forget" />
+                                        <Button Click="Forget_Click" Content="{Binding [BtnForget], Source={StaticResource Loc}}" />
                                     </StackPanel>
                                 </StackPanel>
                                 <StackPanel
@@ -178,17 +180,17 @@
                                     <TextBlock
                                         Foreground="White"
                                         Style="{ThemeResource SubtitleTextBlockStyle}"
-                                        Text="No server played yet" />
+                                        Text="{Binding [PlayNoServerTitle], Source={StaticResource Loc}}" />
                                     <TextBlock
                                         MaxWidth="420"
                                         Foreground="#CCFFFFFF"
                                         Style="{ThemeResource BodyTextBlockStyle}"
-                                        Text="Browse public DayZ servers or query an address directly to start playing."
+                                        Text="{Binding [PlayNoServerDesc], Source={StaticResource Loc}}"
                                         TextWrapping="Wrap" />
                                     <Button
                                         Margin="0,4,0,0"
                                         Click="BrowseServers_Click"
-                                        Content="Browse servers" />
+                                        Content="{Binding [PlayBrowseServers], Source={StaticResource Loc}}" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -197,15 +199,80 @@
                             <Button Click="LaunchWithoutServer_Click" IsEnabled="{Binding CanLaunch}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <controls:FontIcon FontSize="14" Glyph="&#xE7E8;" />
-                                    <TextBlock Text="Launch on main menu" />
+                                    <TextBlock Text="{Binding [PlayLaunchMainMenu], Source={StaticResource Loc}}" />
                                 </StackPanel>
                             </Button>
                             <Button Click="RefreshMods_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <controls:FontIcon FontSize="14" Glyph="&#xE72C;" />
-                                    <TextBlock Text="Refresh mods" />
+                                    <TextBlock Text="{Binding [PlayRefreshMods], Source={StaticResource Loc}}" />
                                 </StackPanel>
                             </Button>
+                        </StackPanel>
+
+                        <!-- Quick connect by IP -->
+                        <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="8" Padding="16,12">
+                            <StackPanel Spacing="8">
+                                <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [PlayQuickConnect], Source={StaticResource Loc}}" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        VerticalAlignment="Center"
+                                        PlaceholderText="{Binding [PlayQuickConnectPlaceholder], Source={StaticResource Loc}}"
+                                        Text="{Binding QuickConnectAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Column="1" Click="QuickConnect_Click" IsEnabled="{Binding CanLaunch}" Style="{ThemeResource AccentButtonStyle}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <controls:FontIcon FontSize="14" Glyph="&#xE768;" />
+                                            <TextBlock Text="{Binding [PlayConnect], Source={StaticResource Loc}}" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Favorites quick-launch -->
+                        <StackPanel Spacing="8" Visibility="{Binding FavoritesVisibility}">
+                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [PlayFavorites], Source={StaticResource Loc}}" />
+                            <ListView
+                                IsItemClickEnabled="True"
+                                ItemClick="Favorite_ItemClick"
+                                ItemsSource="{Binding Favorites}"
+                                SelectionMode="None"
+                                ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                ScrollViewer.VerticalScrollMode="Disabled">
+                                <ListView.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <ItemsStackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ListView.ItemsPanel>
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="Margin" Value="0,0,8,0" />
+                                        <Setter Property="Padding" Value="0" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Width="220" Padding="14,10" Background="{StaticResource SurfaceCardBrush}" CornerRadius="8">
+                                            <Grid ColumnSpacing="10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}" Text="{Binding Address}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <controls:FontIcon Grid.Column="1" FontSize="14" Foreground="{StaticResource AccentBrush}" Glyph="&#xE768;" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
                         </StackPanel>
                     </StackPanel>
 
@@ -244,7 +311,7 @@
                                             <ColumnDefinition Width="300" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Text="Servers" />
+                                            <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Text="{Binding [TitleServers], Source={StaticResource Loc}}" />
                                             <TextBlock Margin="0,8,0,0" Foreground="{StaticResource TextMutedBrush}" Text="{Binding ServerCountSummary}" />
                                             <TextBlock Margin="0,4,0,0" Foreground="{StaticResource TextMutedBrush}" Text="{Binding VisibleServerSummary}" TextWrapping="Wrap" />
                                         </StackPanel>
@@ -256,15 +323,15 @@
                                             VerticalAlignment="Bottom">
                                             <StackPanel Orientation="Horizontal">
                                                 <controls:FontIcon FontSize="14" Glyph="&#xE774;" />
-                                                <TextBlock Margin="8,0,0,0" Text="Refresh Index" />
+                                                <TextBlock Margin="8,0,0,0" Text="{Binding [ServersRefreshIndex], Source={StaticResource Loc}}" />
                                             </StackPanel>
                                         </Button>
                                         <TextBox
                                             Grid.Column="2"
                                             Margin="16,0,0,0"
                                             AutomationProperties.Name="Search servers"
-                                            Header="Search servers"
-                                            PlaceholderText="Name, IP, map, version..."
+                                            Header="{Binding [ServersSearchHeader], Source={StaticResource Loc}}"
+                                            PlaceholderText="{Binding [ServersSearchPlaceholder], Source={StaticResource Loc}}"
                                             Text="{Binding ServerSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                         <StackPanel
                                             Grid.Row="1"
@@ -274,7 +341,7 @@
                                             <TextBlock
                                                 Margin="0,0,12,0"
                                                 Foreground="{StaticResource TextMutedBrush}"
-                                                Text="Quick filters"
+                                                Text="{Binding [QuickFilters], Source={StaticResource Loc}}"
                                                 VerticalAlignment="Center" />
                                             <ToggleButton
                                                 AutomationProperties.Name="Filter third-person servers"
@@ -305,7 +372,7 @@
                                                 VerticalAlignment="Center">
                                                 <TextBlock
                                                     Foreground="{StaticResource TextSecondaryBrush}"
-                                                    Text="Show empty"
+                                                    Text="{Binding [ShowEmpty], Source={StaticResource Loc}}"
                                                     VerticalAlignment="Center" />
                                                 <ToggleSwitch
                                                     Margin="8,0,0,0"
@@ -467,8 +534,8 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Text="Mod Staging" />
-                                    <TextBlock Margin="0,8,0,0" Foreground="{StaticResource TextMutedBrush}" Text="Stage the exact mod loadout for the next launch." />
+                                    <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Text="{Binding [TitleMods], Source={StaticResource Loc}}" />
+                                    <TextBlock Margin="0,8,0,0" Foreground="{StaticResource TextMutedBrush}" Text="{Binding [ModsSubtitle], Source={StaticResource Loc}}" />
                                     <StackPanel Margin="0,12,0,0" Orientation="Horizontal">
                                         <Border
                                             Padding="8,4"
@@ -491,27 +558,28 @@
                                     <TextBox
                                         Margin="0,16,0,0"
                                         Width="360"
-                                        Header="Search installed mods"
-                                        PlaceholderText="Name, source or path..."
+                                        HorizontalAlignment="Left"
+                                        Header="{Binding [ModsSearchHeader], Source={StaticResource Loc}}"
+                                        PlaceholderText="{Binding [ModsSearchPlaceholder], Source={StaticResource Loc}}"
                                         Text="{Binding ModSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
                                     <Button Click="RefreshMods_Click" MinHeight="38">
                                         <StackPanel Orientation="Horizontal">
                                             <controls:FontIcon FontSize="14" Glyph="&#xE72C;" />
-                                            <TextBlock Margin="8,0,0,0" Text="Refresh" />
+                                            <TextBlock Margin="8,0,0,0" Text="{Binding [ModsRefresh], Source={StaticResource Loc}}" />
                                         </StackPanel>
                                     </Button>
                                     <Button Margin="8,0,0,0" Click="SelectAllMods_Click" MinHeight="38">
                                         <StackPanel Orientation="Horizontal">
                                             <controls:FontIcon FontSize="14" Glyph="&#xE8B3;" />
-                                            <TextBlock Margin="8,0,0,0" Text="Select All" />
+                                            <TextBlock Margin="8,0,0,0" Text="{Binding [ModsSelectAll], Source={StaticResource Loc}}" />
                                         </StackPanel>
                                     </Button>
                                     <Button Margin="8,0,0,0" Click="ClearMods_Click" MinHeight="38">
                                         <StackPanel Orientation="Horizontal">
                                             <controls:FontIcon FontSize="14" Glyph="&#xE74D;" />
-                                            <TextBlock Margin="8,0,0,0" Text="Clear" />
+                                            <TextBlock Margin="8,0,0,0" Text="{Binding [ModsClear], Source={StaticResource Loc}}" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
@@ -589,10 +657,58 @@
                         </Border>
                     </Grid>
                     <StackPanel x:Name="SettingsSection" Visibility="Collapsed" Spacing="4">
-                        <TextBlock Margin="0,0,0,4" Style="{ThemeResource TitleTextBlockStyle}" Text="Settings" />
+                        <TextBlock Margin="0,0,0,4" Style="{ThemeResource TitleTextBlockStyle}" Text="{Binding [TitleSettings], Source={StaticResource Loc}}" />
                         <TextBlock Margin="0,0,0,16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource BodyTextBlockStyle}" Text="{Binding PathReadinessSummary}" TextWrapping="Wrap" />
 
-                        <TextBlock Margin="0,8,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Profile" />
+                        <TextBlock Margin="0,8,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SettingsAppearance], Source={StaticResource Loc}}" />
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xF2B7;" FontSize="20" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetLanguage], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetLanguageDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="2" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding AvailableLanguages}"
+                                          DisplayMemberPath="Name"
+                                          SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE790;" FontSize="20" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetPalette], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetPaletteDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="2" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding Palettes}"
+                                          SelectedItem="{Binding SelectedPalette, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <Ellipse Width="14" Height="14" VerticalAlignment="Center" Fill="{Binding AccentBrush}" />
+                                                <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Margin="0,8,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SettingsProfile], Source={StaticResource Loc}}" />
 
                         <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
@@ -603,8 +719,8 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE77B;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Nickname" />
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Player name passed to DayZ as -name." TextWrapping="Wrap" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetNickname], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetNicknameDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <TextBox Grid.Column="2" Text="{Binding Nickname, Mode=TwoWay}" />
                             </Grid>
@@ -619,8 +735,8 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE756;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Extra launch parameters" />
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Appended to the DayZ command line." TextWrapping="Wrap" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetExtraArgs], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetExtraArgsDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <TextBox Grid.Column="2" PlaceholderText="-nosplash -skipIntro" Text="{Binding ExtraArgs, Mode=TwoWay}" />
                             </Grid>
@@ -635,8 +751,8 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE7E8;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Use -nolauncher" />
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Skip the Bohemia launcher and start DayZ_x64.exe directly." TextWrapping="Wrap" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetNoLauncher], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetNoLauncherDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <ToggleSwitch Grid.Column="2" IsOn="{Binding UseNoLauncher, Mode=TwoWay}" MinWidth="0" />
                             </Grid>
@@ -651,8 +767,8 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE72E;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Use BattlEye" />
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Passes -bepath to DayZ. Required for servers with BattlEye enabled." TextWrapping="Wrap" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetBattlEye], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetBattlEyeDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <ToggleSwitch Grid.Column="2" IsOn="{Binding UseBattleEye, Mode=TwoWay}" MinWidth="0" />
                             </Grid>
@@ -667,14 +783,14 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE90F;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Repair BattlEye" />
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Verifies DayZ files via Steam and reinstalls the BattlEye service. Use if you get kicked with 'Game restart required'." TextWrapping="Wrap" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetRepairBE], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetRepairBEDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <Button Grid.Column="2" Click="RepairBattleEye_Click" VerticalAlignment="Center" Content="Repair" />
+                                <Button Grid.Column="2" Click="RepairBattleEye_Click" VerticalAlignment="Center" Content="{Binding [BtnRepair], Source={StaticResource Loc}}" />
                             </Grid>
                         </Border>
 
-                        <TextBlock Margin="0,16,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Paths" />
+                        <TextBlock Margin="0,16,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SettingsPaths], Source={StaticResource Loc}}" />
 
                         <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
@@ -685,7 +801,7 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE8B7;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="DayZ folder" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetDayZFolder], Source={StaticResource Loc}}" />
                                     <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding GamePathStatus}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <TextBox Grid.Column="2" Text="{Binding GameRoot, Mode=TwoWay}" />
@@ -701,7 +817,7 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE7B8;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Steam executable" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetSteamExe], Source={StaticResource Loc}}" />
                                     <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding SteamPathStatus}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <TextBox Grid.Column="2" Text="{Binding SteamExe, Mode=TwoWay}" />
@@ -717,10 +833,10 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE72C;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Auto-detect" />
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Re-scan registry and Steam library folders for DayZ and steam.exe." TextWrapping="Wrap" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetAutoDetect], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetAutoDetectDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <Button Grid.Column="2" Click="AutoDetect_Click" Content="Detect" />
+                                <Button Grid.Column="2" Click="AutoDetect_Click" Content="{Binding [BtnDetect], Source={StaticResource Loc}}" />
                             </Grid>
                         </Border>
 
@@ -733,14 +849,14 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE74E;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Save profile" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetSaveProfile], Source={StaticResource Loc}}" />
                                     <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding SettingsStorageSummary}" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <Button Grid.Column="2" Click="SaveProfile_Click" Content="Save" Style="{ThemeResource AccentButtonStyle}" />
+                                <Button Grid.Column="2" Click="SaveProfile_Click" Content="{Binding [BtnSave], Source={StaticResource Loc}}" Style="{ThemeResource AccentButtonStyle}" />
                             </Grid>
                         </Border>
 
-                        <TextBlock Margin="0,16,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Quick links" />
+                        <TextBlock Margin="0,16,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SettingsQuickLinks], Source={StaticResource Loc}}" />
 
                         <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">
@@ -751,10 +867,10 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE774;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Workshop" />
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Browse DayZ mods on Steam Workshop." TextWrapping="Wrap" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetWorkshopCard], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetWorkshopCardDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <Button Grid.Column="2" Click="OpenWorkshop_Click" Content="Open" />
+                                <Button Grid.Column="2" Click="OpenWorkshop_Click" Content="{Binding [BtnOpen], Source={StaticResource Loc}}" />
                             </Grid>
                         </Border>
 
@@ -767,10 +883,10 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE8DA;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Game folder" />
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Open the DayZ install folder in File Explorer." TextWrapping="Wrap" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetGameFolderCard], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetGameFolderCardDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <Button Grid.Column="2" Click="OpenGameFolder_Click" IsEnabled="{Binding HasValidGameRoot}" Content="Open" />
+                                <Button Grid.Column="2" Click="OpenGameFolder_Click" IsEnabled="{Binding HasValidGameRoot}" Content="{Binding [BtnOpen], Source={StaticResource Loc}}" />
                             </Grid>
                         </Border>
 
@@ -783,14 +899,14 @@
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE768;" FontSize="20" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Official launcher" />
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="Launch DayZLauncher.exe (the original Bohemia launcher)." TextWrapping="Wrap" />
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SetOfficialLauncher], Source={StaticResource Loc}}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" Text="{Binding [SetOfficialLauncherDesc], Source={StaticResource Loc}}" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <Button Grid.Column="2" Click="OpenOfficialLauncher_Click" IsEnabled="{Binding CanLaunch}" Content="Open" />
+                                <Button Grid.Column="2" Click="OpenOfficialLauncher_Click" IsEnabled="{Binding CanLaunch}" Content="{Binding [BtnOpen], Source={StaticResource Loc}}" />
                             </Grid>
                         </Border>
 
-                        <TextBlock Margin="0,16,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Workshop" />
+                        <TextBlock Margin="0,16,0,8" Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding [SettingsWorkshopHeader], Source={StaticResource Loc}}" />
 
                         <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0" CornerRadius="4" Padding="16,12">
                             <Grid ColumnSpacing="16">

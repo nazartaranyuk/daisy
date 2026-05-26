@@ -22,10 +22,37 @@ public sealed class FrostedGlassBrush : XamlCompositionBrushBase
     private CompositionGraphicsDevice? _graphicsDevice;
     private CompositionDrawingSurface? _surface;
 
+    // Glow colours (opaque RGB; the alpha is applied when baking). Default = amber.
+    private Color _glow = Color.FromArgb(255, 240, 150, 50);
+    private Color _ember = Color.FromArgb(255, 200, 90, 25);
+
     public FrostedGlassBrush()
     {
         // Used automatically if composition setup ever fails.
         FallbackColor = Color.FromArgb(255, 14, 16, 20);
+    }
+
+    /// <summary>Recolours the background glow and rebuilds the surface live (used by the
+    /// palette picker). Safe to call before the brush is connected — the colours are
+    /// stored and applied when <see cref="OnConnected"/> runs.</summary>
+    public void SetGlow(Color glow, Color ember)
+    {
+        _glow = glow;
+        _ember = ember;
+
+        var compositor = App.Compositor;
+        if (compositor is null || CompositionBrush is null) return; // not connected yet
+
+        try
+        {
+            var surface = BuildSurface(compositor);
+            var surfaceBrush = compositor.CreateSurfaceBrush(surface);
+            surfaceBrush.Stretch = CompositionStretch.Fill;
+            var old = CompositionBrush;
+            CompositionBrush = surfaceBrush;
+            old.Dispose();
+        }
+        catch { /* keep the existing brush on failure */ }
     }
 
     protected override void OnConnected()
@@ -62,6 +89,10 @@ public sealed class FrostedGlassBrush : XamlCompositionBrushBase
     {
         const float w = 1320f, h = 900f;
 
+        // Dispose any previous surface so SetGlow can rebuild without leaking.
+        _surface?.Dispose();
+        _graphicsDevice?.Dispose();
+
         var device = CanvasDevice.GetSharedDevice();
         _graphicsDevice = CanvasComposition.CreateCompositionGraphicsDevice(compositor, device);
         _surface = _graphicsDevice.CreateDrawingSurface(
@@ -92,8 +123,8 @@ public sealed class FrostedGlassBrush : XamlCompositionBrushBase
             // dominates and the glow only warms the corner.
             using var bloom = new CanvasRadialGradientBrush(
                 device,
-                Color.FromArgb(55, 240, 150, 50),
-                Color.FromArgb(0, 240, 150, 50))
+                Color.FromArgb(55, _glow.R, _glow.G, _glow.B),
+                Color.FromArgb(0, _glow.R, _glow.G, _glow.B))
             {
                 Center = new Vector2(w * 0.24f, h * 0.06f),
                 RadiusX = w * 0.7f,
@@ -101,11 +132,11 @@ public sealed class FrostedGlassBrush : XamlCompositionBrushBase
             };
             ds.FillRectangle(0f, 0f, w, h, bloom);
 
-            // Deeper ember glow (bottom-right): faint secondary warm tint for depth.
+            // Deeper ember glow (bottom-right): faint secondary tint for depth.
             using var ember = new CanvasRadialGradientBrush(
                 device,
-                Color.FromArgb(32, 200, 90, 25),
-                Color.FromArgb(0, 200, 90, 25))
+                Color.FromArgb(32, _ember.R, _ember.G, _ember.B),
+                Color.FromArgb(0, _ember.R, _ember.G, _ember.B))
             {
                 Center = new Vector2(w * 0.92f, h * 0.98f),
                 RadiusX = w * 0.5f,

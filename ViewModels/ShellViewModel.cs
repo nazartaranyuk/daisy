@@ -10,6 +10,8 @@ public sealed class ShellViewModel : INotifyPropertyChanged
     private readonly ISettingsRepository _settingsRepo;
     private readonly IGameDetectionService _gameDetection;
     private readonly IGameLaunchService _gameLaunch;
+    private readonly ILocalizationService _localization;
+    private readonly IThemeService _theme;
     private bool _initialized;
 
     public PlayViewModel Play { get; }
@@ -24,6 +26,8 @@ public sealed class ShellViewModel : INotifyPropertyChanged
         ISettingsRepository settingsRepo,
         IGameDetectionService gameDetection,
         IGameLaunchService gameLaunch,
+        ILocalizationService localization,
+        IThemeService theme,
         PlayViewModel play,
         ServersViewModel servers,
         ModsViewModel mods,
@@ -33,6 +37,8 @@ public sealed class ShellViewModel : INotifyPropertyChanged
         _settingsRepo = settingsRepo;
         _gameDetection = gameDetection;
         _gameLaunch = gameLaunch;
+        _localization = localization;
+        _theme = theme;
         Play = play;
         Servers = servers;
         Mods = mods;
@@ -158,6 +164,9 @@ public sealed class ShellViewModel : INotifyPropertyChanged
         s.ServerAddress = _state.ServerAddress.Trim();
         s.ServerPort = ParsePort(_state.ServerPortText, 2302);
         s.QueryPort = ParsePort(_state.QueryPortText, 27016);
+        s.UseBattleEye = _state.UseBattleEye;
+        s.Language = _state.Language;
+        s.Palette = _state.Palette;
         s.SelectedModPaths = _state.AllMods.Where(m => m.IsSelected).Select(m => m.Path).ToList();
         s.FavoriteServers = _state.Servers
             .Where(srv => srv.IsFavorite)
@@ -205,8 +214,18 @@ public sealed class ShellViewModel : INotifyPropertyChanged
         s.Nickname = string.IsNullOrWhiteSpace(s.Nickname) ? Environment.UserName : s.Nickname;
         s.ServerPort = s.ServerPort <= 0 ? 2302 : s.ServerPort;
         s.QueryPort = s.QueryPort <= 0 ? 27016 : s.QueryPort;
+        var loadedLanguage = _localization.AvailableLanguages.FirstOrDefault(language =>
+            string.Equals(language.Code, s.Language, StringComparison.OrdinalIgnoreCase));
+        var fallbackLanguage = _localization.AvailableLanguages.FirstOrDefault(language =>
+                string.Equals(language.Code, LocalizationService.DefaultLanguage, StringComparison.OrdinalIgnoreCase))
+            ?? _localization.AvailableLanguages.FirstOrDefault();
+        s.Language = loadedLanguage?.Code ?? fallbackLanguage?.Code ?? LocalizationService.DefaultLanguage;
         _state.Settings = s;
 
+        _state.Language = s.Language;
+        _localization.SetLanguage(s.Language);
+        _theme.SetPalette(s.Palette);
+        _state.Palette = _theme.PaletteKey;
         _state.Nickname = s.Nickname;
         _state.ExtraArgs = s.ExtraArgs;
         _state.UseNoLauncher = s.UseNoLauncher;

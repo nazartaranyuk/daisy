@@ -11,6 +11,10 @@ xamlc.out
 
 # Publish output
 publish-latest/
+publish-release/
+
+# Installer build output (the compiled setup.exe is uploaded to Releases, not committed)
+release/
 
 # OMC agent state
 .omc/state/

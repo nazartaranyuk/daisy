@@ -311,6 +311,7 @@ public sealed partial class MainWindow : Window
                 }
 
                 next.Visibility = Visibility.Visible;
+                if (target == "play") ViewModel.Play.RefreshFavorites();
                 await AnimateSectionAsync(next, fadeIn: true);
                 _currentSection = target;
 
@@ -393,6 +394,31 @@ public sealed partial class MainWindow : Window
     private void BrowseServers_Click(object sender, RoutedEventArgs e)
     {
         RootNavigation.SelectedItem = ServersNavItem;
+    }
+
+    private async void QuickConnect_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            ViewModel.Play.QuickConnect();
+        }
+        catch (Exception ex)
+        {
+            await ShowDialogAsync("Connect failed", ex.Message);
+        }
+    }
+
+    private async void Favorite_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is not SavedServer server) return;
+        try
+        {
+            ViewModel.Play.ConnectFavorite(server);
+        }
+        catch (Exception ex)
+        {
+            await ShowDialogAsync("Connect failed", ex.Message);
+        }
     }
 
     private async void LaunchWithoutServer_Click(object sender, RoutedEventArgs e)

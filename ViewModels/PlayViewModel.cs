@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -27,7 +28,69 @@ public sealed class PlayViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(CanLaunch));
 
         if (e.PropertyName is nameof(AppState.Settings))
+        {
             RaiseLastServerChanged();
+            RefreshFavorites();
+        }
+    }
+
+    // --- Quick connect by IP ---
+
+    private string _quickConnectAddress = string.Empty;
+    public string QuickConnectAddress
+    {
+        get => _quickConnectAddress;
+        set { if (_quickConnectAddress != value) { _quickConnectAddress = value; OnPropertyChanged(); } }
+    }
+
+    public void QuickConnect()
+    {
+        var raw = QuickConnectAddress.Trim();
+        if (string.IsNullOrWhiteSpace(raw))
+            throw new InvalidOperationException("Enter a server address (IP or IP:port).");
+
+        // Accept "host" or "host:gamePort".
+        var host = raw;
+        var port = 2302;
+        var colon = raw.LastIndexOf(':');
+        if (colon > 0)
+        {
+            host = raw[..colon].Trim();
+            port = ParsePort(raw[(colon + 1)..], 2302);
+        }
+
+        ConnectTo(host, port, 27016);
+    }
+
+    // --- Favorites quick-launch row ---
+
+    public ObservableCollection<SavedServer> Favorites { get; } = new();
+    public bool HasFavorites => Favorites.Count > 0;
+    public Visibility FavoritesVisibility => HasFavorites ? Visibility.Visible : Visibility.Collapsed;
+
+    public void RefreshFavorites()
+    {
+        Favorites.Clear();
+        foreach (var fav in _state.Settings.FavoriteServers)
+            Favorites.Add(fav);
+        OnPropertyChanged(nameof(HasFavorites));
+        OnPropertyChanged(nameof(FavoritesVisibility));
+    }
+
+    public void ConnectFavorite(SavedServer server)
+    {
+        if (server is null || string.IsNullOrWhiteSpace(server.Address)) return;
+        ConnectTo(server.Address, server.GamePort, server.QueryPort);
+    }
+
+    private void ConnectTo(string address, int gamePort, int queryPort)
+    {
+        _state.ServerAddress = address;
+        _state.ServerPortText = gamePort.ToString();
+        _state.QueryAddress = address;
+        _state.QueryGamePortText = gamePort.ToString();
+        _state.QueryPortText = queryPort.ToString();
+        Launch();
     }
 
     public bool CanLaunch => !string.IsNullOrWhiteSpace(_state.GameRoot) && Directory.Exists(_state.GameRoot);
