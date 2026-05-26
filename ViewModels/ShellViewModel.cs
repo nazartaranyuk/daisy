@@ -135,7 +135,6 @@ public sealed class ShellViewModel : INotifyPropertyChanged
     public void Launch() => Play.Launch();
     public void ReconnectLastServer() => Play.ReconnectLastServer();
     public void ForgetLastServer() => Play.ForgetLastServer();
-    public void LaunchWithoutServer() => Play.LaunchWithoutServer();
 
     // --- Server delegates ---
 

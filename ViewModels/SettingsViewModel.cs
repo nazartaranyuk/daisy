@@ -38,6 +38,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
             if (value is null || value.Key == _theme.PaletteKey) return;
             _state.Palette = value.Key;
             _theme.SetPalette(value.Key);
+            PersistPreferences();
             OnPropertyChanged(nameof(SelectedPalette));
         }
     }
@@ -53,8 +54,18 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
             if (value is null || value.Code == _loc.Language) return;
             _state.Language = value.Code;
             _loc.SetLanguage(value.Code);
+            PersistPreferences();
             OnPropertyChanged(nameof(SelectedLanguage));
         }
+    }
+
+    // Language and palette are preferences — persist them immediately so they survive a
+    // restart without requiring the user to press "Save profile".
+    private void PersistPreferences()
+    {
+        _state.Settings.Language = _state.Language;
+        _state.Settings.Palette = _state.Palette;
+        _settingsRepo.Save(_state.Settings);
     }
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)

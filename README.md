@@ -37,11 +37,17 @@ Daisy gives you a snappy, modern launcher that:
 - **Favourites** — star servers you like; they're saved between sessions.
 - **Mod staging** — pick which installed Steam Workshop mods to load; your selection is
   remembered for the next launch.
-- **One‑click reconnect** — the Play screen surfaces your last‑played server.
-- **Repair BattlEye** — verifies game files via Steam and reinstalls the BattlEye service
+- **One‑click reconnect & quick connect** — the Play screen surfaces your last‑played
+  server, plus a *Quick connect* box to join any `IP[:port]` directly.
+- **Favourites on the home screen** — starred servers appear on Play for instant launch.
+- **Multi‑language UI** — 7 languages, switchable instantly with no restart
+  (see [Languages](#languages)).
+- **Colour palettes** — 5 accent themes that recolour the buttons *and* the background
+  glow, applied live and remembered between sessions.
+- **Repair BattlEye** — re‑verifies your DayZ files through Steam (which restores BattlEye)
   if you ever get kicked.
 - **Auto‑detect** — finds your DayZ and Steam install paths automatically.
-- **Clean dark UI** — a custom frosted‑glass theme with an amber accent.
+- **Clean dark UI** — a custom frosted‑glass theme with a tactical, pixel‑style heading font.
 
 ---
 
@@ -50,20 +56,24 @@ Daisy gives you a snappy, modern launcher that:
 - **Windows 10** (build 19041 / version 2004 or newer) or **Windows 11**, 64‑bit.
 - **DayZ** installed through **Steam**.
 - **Steam** installed (it should be running, or Daisy will start it for you).
-- For the published build, the following free Microsoft runtimes:
-  - [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0)
-  - [Windows App SDK 1.8 Runtime (x64)](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads)
+
+The `setup.exe` installer is self‑contained and needs **no extra runtimes**. Only if you do
+a *framework‑dependent* build from source do you need the free
+[.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0) and the
+[Windows App SDK 1.8 Runtime (x64)](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads).
 
 ---
 
 ## Installation
 
-### Option A — Download a release
+### Option A — Installer (recommended)
 
-1. Go to the **[Releases](../../releases)** page and download the latest build.
-2. Unzip it anywhere (for example `C:\Games\Daisy`).
-3. Make sure the two runtimes listed under **Requirements** are installed.
-4. Run **`Daisy.exe`**.
+1. Go to the **[Releases](../../releases)** page and download **`setup.exe`**.
+2. Run it and follow the wizard (installs to Program Files, adds Start‑menu/desktop
+   shortcuts, and includes an uninstaller).
+
+The installer is **self‑contained** — the .NET and Windows App SDK runtimes are bundled, so
+you don't need to install anything else.
 
 ### Option B — Build from source
 
@@ -99,9 +109,13 @@ Click **Save** and you're ready to play.
 ## Using the launcher
 
 ### Play
-Your home screen. If you've connected to a server before, it shows up here with a
-**Play** button to reconnect instantly. You can also **Launch on main menu** (start the
-game with your mods but no server) or jump to the server browser.
+![Daisy — Play screen](docs/screenshot-play.png)
+
+Your home screen.
+- Your **last‑played server** appears at the top — hit **Play** to reconnect instantly, or
+  **Forget** to clear it.
+- **Quick connect** — type any `IP` or `IP:port` and connect directly.
+- **Favourites** — servers you've starred show up as cards for one‑click launch.
 
 ### Servers
 Browse thousands of public servers.
@@ -121,9 +135,63 @@ Steam Workshop content and the game's `!Workshop` folder.
 - Your selection is saved and reapplied automatically.
 
 ### Settings
+![Daisy — Settings screen](docs/screenshot-settings.png)
+
 Manage your nickname, paths, extra parameters, and launch options. From here you can also
 **Repair BattlEye**, open the official launcher, open the Steam Workshop, or open your
 game folder.
+
+Under **Appearance** you can change the **Language** and the **Colour palette** — both
+apply instantly and are saved automatically (no need to press *Save profile*).
+
+---
+
+## Languages
+
+The interface ships in the following languages, switchable live in
+**Settings → Appearance → Language** (no restart needed). Your choice is saved automatically.
+
+| Code | Language    | Native name |
+|------|-------------|-------------|
+| `en` | English     | English     |
+| `uk` | Ukrainian   | Українська  |
+| `pl` | Polish      | Polski      |
+| `ro` | Romanian    | Română      |
+| `et` | Estonian    | Eesti       |
+| `lt` | Lithuanian  | Lietuvių    |
+| `lv` | Latvian     | Latviešu    |
+
+Translations are plain JSON files under [`Strings/`](Strings) — one file per language,
+loaded and listed automatically at startup.
+
+---
+
+## Contributing a translation
+
+Adding a language needs **no code changes** — just one new JSON file. To open a pull request:
+
+1. **Fork** the repo and copy `Strings/en.json` to `Strings/<code>.json`, where `<code>` is
+   the two‑letter [ISO 639‑1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) code
+   (e.g. `de.json` for German).
+2. **Translate every value.** Keep the **keys** (left of the colon) exactly as they are.
+   Set `"LanguageName"` to the language's **native** name (e.g. `"Deutsch"`) — that's what
+   appears in the picker. Don't translate technical tokens such as `-name`, `-nolauncher`,
+   `DayZ_x64.exe` or `{0}` placeholders.
+3. **Run it** (`dotnet run --project Daisy.csproj`). Your language shows up automatically in
+   *Settings → Appearance → Language* — switch to it and check every screen reads well and
+   fits.
+4. **Verify the keys match `en.json`** (no missing or extra keys):
+
+   ```powershell
+   $en   = (Get-Content Strings\en.json -Raw   | ConvertFrom-Json).PSObject.Properties.Name
+   $mine = (Get-Content Strings\<code>.json -Raw | ConvertFrom-Json).PSObject.Properties.Name
+   "missing: $(($en | ? { $_ -notin $mine }) -join ', ')"
+   "extra:   $(($mine | ? { $_ -notin $en }) -join ', ')"
+   ```
+
+5. Keep the file **UTF‑8** and valid JSON, add **only** your one new file, and open the PR.
+   New strings added later to `en.json` are the only thing your file may then be missing —
+   the app falls back to English for any key it can't find, so nothing breaks in the meantime.
 
 ---
 
@@ -134,7 +202,8 @@ This means BattlEye didn't initialise correctly. Daisy already launches through
 `DayZ_BE.exe` to avoid this, but if it still happens the BattlEye **service** on your PC
 is likely out of date or blocked:
 
-1. In Settings, click **Repair BattlEye** (verifies files and reinstalls the BE service).
+1. In Settings, click **Repair BattlEye** (re‑verifies your DayZ files through Steam, which
+   restores the BattlEye files).
 2. Add your DayZ folder — especially the `BattlEye` subfolder — to your **antivirus /
    Windows Defender exclusions** (Defender often blocks the BE service update).
 3. Verify the game files in Steam, then launch once and let BattlEye finish updating.
@@ -160,8 +229,8 @@ Daisy keeps everything under:
 
 ```
 %LocalAppData%\Daisy\
-├── settings.json        # nickname, paths, ports, extra args, selected mods, favourites
-└── servers-cache.json   # the last downloaded server list
+├── settings.json        # nickname, paths, ports, extra args, mods, favourites, language, palette
+└── servers-cache.json   # the last downloaded server list (incl. each server's mod list)
 ```
 
 To reset the launcher to defaults, close it and delete that folder.

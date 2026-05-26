@@ -193,13 +193,6 @@ public sealed class PlayViewModel : INotifyPropertyChanged
         _state.SetStatus("Last server cleared.");
     }
 
-    public void LaunchWithoutServer()
-    {
-        _state.ServerAddress = string.Empty;
-        _state.QueryAddress = string.Empty;
-        Launch();
-    }
-
     private void SyncSettingsFromState()
     {
         var s = _state.Settings;

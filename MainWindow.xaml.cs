@@ -421,18 +421,6 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void LaunchWithoutServer_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            ViewModel.LaunchWithoutServer();
-        }
-        catch (Exception ex)
-        {
-            await ShowDialogAsync("Launch failed", ex.Message);
-        }
-    }
-
     private async void QueryServer_Click(object sender, RoutedEventArgs e)
     {
         try

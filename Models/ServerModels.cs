@@ -29,4 +29,5 @@ public sealed class CachedServer
     public string Version { get; set; } = string.Empty;
     public DateTime LastSeen { get; set; }
     public string Status { get; set; } = string.Empty;
+    public List<ServerMod> Mods { get; set; } = new();
 }

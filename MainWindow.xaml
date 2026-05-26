@@ -195,21 +195,6 @@
                             </Grid>
                         </Border>
 
-                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                            <Button Click="LaunchWithoutServer_Click" IsEnabled="{Binding CanLaunch}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <controls:FontIcon FontSize="14" Glyph="&#xE7E8;" />
-                                    <TextBlock Text="{Binding [PlayLaunchMainMenu], Source={StaticResource Loc}}" />
-                                </StackPanel>
-                            </Button>
-                            <Button Click="RefreshMods_Click">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <controls:FontIcon FontSize="14" Glyph="&#xE72C;" />
-                                    <TextBlock Text="{Binding [PlayRefreshMods], Source={StaticResource Loc}}" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-
                         <!-- Quick connect by IP -->
                         <Border Background="{StaticResource SurfaceCardBrush}" CornerRadius="8" Padding="16,12">
                             <StackPanel Spacing="8">

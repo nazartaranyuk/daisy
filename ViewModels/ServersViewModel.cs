@@ -386,7 +386,8 @@ public sealed class ServersViewModel : INotifyPropertyChanged
                     PingMs = cached.PingMs, RequiresPassword = cached.RequiresPassword,
                     FirstPersonOnly = cached.FirstPersonOnly, IsPvp = cached.IsPvp, IsPve = cached.IsPve,
                     Version = cached.Version, LastSeen = cached.LastSeen,
-                    Status = string.IsNullOrWhiteSpace(cached.Status) ? "Cached" : cached.Status
+                    Status = string.IsNullOrWhiteSpace(cached.Status) ? "Cached" : cached.Status,
+                    Mods = cached.Mods ?? new()
                 });
             }
 
@@ -545,6 +546,9 @@ public sealed class ServersViewModel : INotifyPropertyChanged
         existing.Status = incoming.Status;
         existing.LastSeen = incoming.LastSeen;
         existing.IsFavorite = keepFavorite;
+        // Keep the authoritative mod list fresh; only overwrite when the incoming source
+        // actually carries mods (the A2S fallback has none and must not wipe DZSA's list).
+        if (incoming.Mods.Count > 0) existing.Mods = incoming.Mods;
     }
 
     private static string ServerKey(string address, int queryPort) => $"{address.Trim()}:{queryPort}";

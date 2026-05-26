@@ -47,7 +47,8 @@ public sealed class JsonServerCacheRepository : IServerCacheRepository
                         IsPve = s.IsPve,
                         Version = s.Version,
                         LastSeen = s.LastSeen,
-                        Status = s.Status
+                        Status = s.Status,
+                        Mods = s.Mods
                     })
                     .ToList()
             };

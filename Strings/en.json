@@ -12,8 +12,6 @@
   "TitleSettings": "Settings",
   "ModsSubtitle": "Stage the exact mod loadout for the next launch.",
 
-  "PlayLaunchMainMenu": "Launch on main menu",
-  "PlayRefreshMods": "Refresh mods",
   "PlayNoServerTitle": "No server played yet",
   "PlayNoServerDesc": "Browse public DayZ servers or query an address directly to start playing.",
   "PlayBrowseServers": "Browse servers",
